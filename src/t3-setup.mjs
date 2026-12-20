@@ -1,0 +1,12 @@
+import { connectT3 } from "./t3-live.mjs";
+const { client, did } = await connectT3();
+console.log("user DID:", String(did));
+let orgs = await client.myOrgs().catch(e => { console.log("myOrgs err", e.message); return []; });
+console.log("existing orgs:", orgs.map(String));
+let orgDid = orgs[0] ? String(orgs[0]) : String(await client.createOrganisation("Sealed Budget Agent"));
+console.log("org DID:", orgDid);
+const agent = await client.createAgent(orgDid, "sealed-budget-agent", { initialCredits: 1000 * 1_000_000 });
+console.log("agent DID:", String(agent.agentDid), "keyId:", agent.keyId, "(agent apiKey not printed)");
+console.log("user balance after:", JSON.stringify(await client.getBalance()));
+const u = await client.getUsage();
+console.log("usage history rows:", u.history?.length ?? u.entries?.length ?? JSON.stringify(Object.keys(u)));

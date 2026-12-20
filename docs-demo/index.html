@@ -1,0 +1,32 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sealed Budget Agent</title>
+<style>body{font-family:system-ui;max-width:560px;margin:2rem auto;padding:0 1rem;line-height:1.5}input{width:100%;padding:.5rem;margin:.25rem 0 .75rem}button{padding:.6rem 1rem;margin:.25rem .25rem .25rem 0;cursor:pointer}#out{background:#111;color:#7f7;padding:1rem;white-space:pre-wrap;border-radius:8px}.note{color:#555;font-size:.9em}</style>
+<h1>🔒 Sealed Budget Agent</h1>
+<p>Ask an AI about your money <b>without telling it your salary</b>. Your exact numbers are sealed;
+the agent only answers yes/no and coarse bands. <span class="note">(Live on Terminal 3 sandbox: org + agent created and funded; this page runs the same logic in-browser.)</span></p>
+<label>Monthly income <input id="inc" type="number" value="4500000"></label>
+<label>Monthly expenses <input id="exp" type="number" value="3200000"></label>
+<label>Current savings <input id="sav" type="number" value="6000000"></label>
+<button onclick="seal()">Seal my profile</button>
+<hr>
+<label>Can I afford this? (amount) <input id="amt" type="number" value="2000000"></label>
+<button onclick="ask({type:'can_afford',amount:+amt.value,months:3})">Can I afford it in 3 months?</button>
+<button onclick="ask({type:'savings_rate_band'})">My savings-rate band</button>
+<button onclick="ask({type:'runway_band'})">My runway band</button>
+<button onclick="ask({type:'meets_goal',goal:20000000,months:12})">Reach 20,000,000 in 12 months?</button>
+<pre id="out">Not sealed yet.</pre>
+
+<script>
+// Standalone demo: same askSealed logic as src/agent.js, runs in-browser.
+let sealed=null;
+const band=r=>r<0?"negative":r<0.1?"0-10%":r<0.25?"10-25%":r<0.5?"25-50%":"50%+";
+function askSealed(p,q){const s=p.monthlyIncome-p.monthlyExpenses;
+ if(q.type==='can_afford'){const av=Math.max(0,p.currentSavings-p.monthlyExpenses)+Math.max(0,s)*q.months;return{answer:q.amount<=av,kind:'yes_no'}}
+ if(q.type==='savings_rate_band')return{answer:p.monthlyIncome===0?'negative':band(s/p.monthlyIncome),kind:'band'};
+ if(q.type==='runway_band'){const m=p.currentSavings/p.monthlyExpenses;return{answer:m<1?'<1 month':m<3?'1-3 months':m<6?'3-6 months':m<12?'6-12 months':'12+ months',kind:'band'}}
+ if(q.type==='meets_goal')return{answer:p.currentSavings+Math.max(0,s)*q.months>=q.goal,kind:'yes_no'};}
+function seal(){sealed={monthlyIncome:+inc.value,monthlyExpenses:+exp.value,currentSavings:+sav.value};
+ out.textContent='{"sealed":true}\nExact numbers sealed. Now ask — answers never reveal them.';}
+function ask(q){if(!sealed)return out.textContent='Seal first.';
+ out.textContent=JSON.stringify(askSealed(sealed,q),null,2);}
+</script></html>

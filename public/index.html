@@ -1,0 +1,26 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sealed Budget Agent</title>
+<style>body{font-family:system-ui;max-width:560px;margin:2rem auto;padding:0 1rem;line-height:1.5}input{width:100%;padding:.5rem;margin:.25rem 0 .75rem}button{padding:.6rem 1rem;margin:.25rem .25rem .25rem 0;cursor:pointer}#out{background:#111;color:#7f7;padding:1rem;white-space:pre-wrap;border-radius:8px}.note{color:#555;font-size:.9em}</style>
+<h1>🔒 Sealed Budget Agent</h1>
+<p>Ask an AI about your money <b>without telling it your salary</b>. Your exact numbers are sealed;
+the agent only answers yes/no and coarse bands. <span class="note">(Local mock demo — production runs the
+same logic inside a Terminal 3 TEE contract.)</span></p>
+<label>Monthly income <input id="inc" type="number" value="4500000"></label>
+<label>Monthly expenses <input id="exp" type="number" value="3200000"></label>
+<label>Current savings <input id="sav" type="number" value="6000000"></label>
+<button onclick="seal()">Seal my profile</button>
+<hr>
+<label>Can I afford this? (amount) <input id="amt" type="number" value="2000000"></label>
+<button onclick="ask({type:'can_afford',amount:+amt.value,months:3})">Can I afford it in 3 months?</button>
+<button onclick="ask({type:'savings_rate_band'})">My savings-rate band</button>
+<button onclick="ask({type:'runway_band'})">My runway band</button>
+<button onclick="ask({type:'meets_goal',goal:20000000,months:12})">Reach 20,000,000 in 12 months?</button>
+<pre id="out">Not sealed yet.</pre>
+<script>
+let sid; const out=document.getElementById('out');
+async function post(p,b){const r=await fetch(p,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});return r.json()}
+async function seal(){ sid=(await post('/api/session',{})).sessionId;
+  out.textContent=JSON.stringify(await post('/api/seal',{sessionId:sid,profile:{monthlyIncome:+inc.value,monthlyExpenses:+exp.value,currentSavings:+sav.value}}))+'\nExact numbers sealed. Now ask — answers never reveal them.';}
+async function ask(q){ if(!sid) return out.textContent='Seal first.';
+  out.textContent=JSON.stringify(await post('/api/ask',{sessionId:sid,question:q}),null,2);}
+</script></html>
