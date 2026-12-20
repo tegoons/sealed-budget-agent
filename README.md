@@ -24,6 +24,17 @@ TEE contract.
 > DIDs consume credits. Traction so far is honest: 1 unique DID (the builder),
 > ~100 credits consumed in org/agent setup fees + 1,000 transferred to the agent.
 
+## Try the demo / give feedback
+
+- Demo: https://tegoons.github.io/sealed-budget-agent/
+- Video: https://youtu.be/oFOkP0s76dM
+
+The public demo runs the same yes/no + band logic locally in your browser.
+It does **not** create a Terminal 3 DID or consume credits yet — demo
+testers and T3 usage are counted separately, never merged. Please use
+sample numbers only, not real financial details. Blunt feedback on
+usefulness and privacy wording is welcome in this repo's issues.
+
 ## Run it (zero dependencies, Node ≥ 18)
 
 ```bash

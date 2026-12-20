@@ -1,9 +1,10 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Sealed Budget Agent</title>
-<style>body{font-family:system-ui;max-width:560px;margin:2rem auto;padding:0 1rem;line-height:1.5}input{width:100%;padding:.5rem;margin:.25rem 0 .75rem}button{padding:.6rem 1rem;margin:.25rem .25rem .25rem 0;cursor:pointer}#out{background:#111;color:#7f7;padding:1rem;white-space:pre-wrap;border-radius:8px}.note{color:#555;font-size:.9em}</style>
+<style>body{font-family:system-ui;max-width:560px;margin:2rem auto;padding:0 1rem;line-height:1.5}input{width:100%;padding:.5rem;margin:.25rem 0 .75rem}button{padding:.6rem 1rem;margin:.25rem .25rem .25rem 0;cursor:pointer}#out{background:#111;color:#7f7;padding:1rem;white-space:pre-wrap;border-radius:8px}.note{color:#555;font-size:.9em}.status{background:#fff8e1;border:1px solid #d9a400;border-radius:8px;padding:.75rem 1rem}</style>
 <h1>🔒 Sealed Budget Agent</h1>
 <p>Ask an AI about your money <b>without telling it your salary</b>. Your exact numbers are sealed;
-the agent only answers yes/no and coarse bands. <span class="note">(Live on Terminal 3 sandbox: org + agent created and funded; this page runs the same logic in-browser.)</span></p>
+the agent only answers yes/no and coarse bands.</p>
+<p class="status"><b>Honest status (20 Dec 2026):</b> the agent is set up and funded in the Terminal 3 sandbox, but this public demo still runs local/mock logic in your browser. End-user DID delegation and the TEE flow are not integrated yet, so trying this demo does <b>not</b> create a DID or consume Terminal 3 credits. Current traction: 1 unique DID (the builder). Please use sample numbers only — do not enter real financial details. Feedback welcome via the <a href="https://github.com/tegoons/sealed-budget-agent">GitHub repo</a>.</p>
 <label>Monthly income <input id="inc" type="number" value="4500000"></label>
 <label>Monthly expenses <input id="exp" type="number" value="3200000"></label>
 <label>Current savings <input id="sav" type="number" value="6000000"></label>
