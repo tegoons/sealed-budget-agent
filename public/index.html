@@ -19,8 +19,17 @@ same logic inside a Terminal 3 TEE contract.)</span></p>
 <script>
 let sid; const out=document.getElementById('out');
 async function post(p,b){const r=await fetch(p,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});return r.json()}
+function human(q,r){ // tester feedback 23 Dec: show "Yes" like a human, not raw JSON
+ if(r.kind==='yes_no'){const yes=r.answer===true;
+  if(q.type==='can_afford')return yes?'✅ Yes — you can afford it in '+q.months+' months.':'❌ No — not within '+q.months+' months on these numbers.';
+  if(q.type==='meets_goal')return yes?'✅ Yes — that goal is reachable in '+q.months+' months.':'❌ No — that goal is out of reach in '+q.months+' months on these numbers.';
+  return yes?'✅ Yes.':'❌ No.';}
+ if(q.type==='savings_rate_band')return 'Your savings-rate band: '+r.answer+'.';
+ if(q.type==='runway_band')return 'Your runway band: '+r.answer+'.';
+ return String(r.answer);}
 async function seal(){ sid=(await post('/api/session',{})).sessionId;
-  out.textContent=JSON.stringify(await post('/api/seal',{sessionId:sid,profile:{monthlyIncome:+inc.value,monthlyExpenses:+exp.value,currentSavings:+sav.value}}))+'\nExact numbers sealed. Now ask — answers never reveal them.';}
-async function ask(q){ if(!sid) return out.textContent='Seal first.';
-  out.textContent=JSON.stringify(await post('/api/ask',{sessionId:sid,question:q}),null,2);}
+  await post('/api/seal',{sessionId:sid,profile:{monthlyIncome:+inc.value,monthlyExpenses:+exp.value,currentSavings:+sav.value}});
+  out.textContent='🔒 Sealed. Now ask — answers come back as Yes/No or a coarse band, never your exact numbers.';}
+async function ask(q){ if(!sid) return out.textContent='Seal your profile first, then ask.';
+  out.textContent=human(q,await post('/api/ask',{sessionId:sid,question:q}));}
 </script></html>
